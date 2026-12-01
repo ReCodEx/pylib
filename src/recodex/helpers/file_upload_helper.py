@@ -92,7 +92,7 @@ def _append_partial(client: Client, partial_file_id: str, content: bytes, start:
             "append_partial",
             path_params={"id": partial_file_id},
             query_params={"offset": start},
-            body=str(content[start:stop].decode('utf-8')),
+            body=content[start:stop],
             raw_body=True,
         ).get_parsed_data()
 
