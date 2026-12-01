@@ -9,6 +9,7 @@ from .generated.swagger_client.models.v1_login_body import V1LoginBody
 from .client_components.swagger_validator import SwaggerValidator
 from .client_components.endpoint_resolver import EndpointResolver
 from .client_components.client_response import ClientResponse
+from .client_components.binary_rest_client import BinaryRESTClientObject
 from .helpers.utils import parse_endpoint_function
 from .helpers.utils import preprocess_raw_input_data
 
@@ -78,6 +79,8 @@ class Client:
         config = Configuration()
         config.host = api_url
         self._generated_client = ApiClient(config, "Authorization", f"Bearer {token}")
+        # allow sending raw binary (bytes) bodies, which the generated REST client does not support
+        self._generated_client.rest_client = BinaryRESTClientObject(config)
         self._generated_api = DefaultApi(self._generated_client)
 
         # initialize endpoint resolution and validation
@@ -136,8 +139,8 @@ class Client:
         Args:
             presenter (str): The name of the endpoint presenter.
             action (str): The name of the endpoint action.
-            body (dict, optional): The body of the request. Can either be a dictionary of a generated model object.
-                Defaults to {}.
+            body (dict, optional): The body of the request. Can either be a dictionary of a generated model object,
+                or `bytes` when `raw_body` is set. Defaults to {}.
             path_params (dict, optional): A dictionary of path parameter name-value pairs. Defaults to {}.
             query_params (dict, optional): A dictionary of query parameter name-value pairs. Defaults to {}.
             files (dict, optional): A dictionary of name-path pairs of sent files. Defaults to {}.
@@ -203,8 +206,8 @@ class Client:
 
         Args:
             endpoint (Callable): The generated endpoint function to be called.
-            body (dict, optional): The body of the request. Can either be a dictionary of a generated model object.
-                Defaults to {}.
+            body (dict, optional): The body of the request. Can either be a dictionary of a generated model object,
+                or `bytes` when `raw_body` is set. Defaults to {}.
             path_params (dict, optional): A dictionary of path parameter name-value pairs. Defaults to {}.
             query_params (dict, optional): A dictionary of query parameter name-value pairs. Defaults to {}.
             files (dict, optional): A dictionary of name-path pairs of sent files. Defaults to {}.
